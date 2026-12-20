@@ -153,7 +153,14 @@ export default function App() {
       throw new Error(detail);
     }
   }
-  async function toggleTask(item) { await runAction(() => api.patch(`/schedule/${item._id}`, { completed: !item.completed }), item.completed ? "Block marked incomplete." : "Block completed."); }
+  async function setBlockStatus(item, status) {
+    const isCompleted = status === "completed";
+    const isDiverted = status === "diverted";
+    await runAction(
+      () => api.patch(`/schedule/${item._id}`, { completed: isCompleted, diverted: isDiverted }),
+      isCompleted ? `"${item.title}" completed.` : `"${item.title}" marked as diverted.`
+    );
+  }
   async function updateNotes(item, notes) { await runAction(() => api.patch(`/schedule/${item._id}`, { notes }), "Block notes saved."); }
   async function deleteTask(item) {
     if (!window.confirm(`Delete "${item.title}"?`)) return;
@@ -200,7 +207,7 @@ export default function App() {
             <section className="panel focus-card"><div className="panel-eyebrow">TODAY'S SIGNAL</div>            <div className="focus-number">{items.filter((item) => item.completed && item.startTime && item.date === dayKey).length}<span> / {items.filter((item) => item.startTime && item.date === dayKey).length}</span></div><div className="muted small">blocks completed for this day</div><div className="focus-progress"><i style={{ width: `${items.filter((item) => item.startTime && item.date === dayKey).length ? (items.filter((item) => item.completed && item.startTime && item.date === dayKey).length / items.filter((item) => item.startTime && item.date === dayKey).length) * 100 : 0}%` }} /></div><div className="focus-tip"><Layers3 size={15} /> Consistency over intensity.</div></section>
             <div className="rail-footer"><CalendarDays size={14} /> PERSONAL COMMAND CENTER <ChevronRight size={13} /></div>
           </aside>
-          <DynamicPlanner date={selectedDate} items={items} routines={routines} onCreate={createTask} onToggle={toggleTask} onUpdateNotes={updateNotes} onDelete={deleteTask} onDeleteRoutine={deleteRoutine} onAutoSlot={autoSlot} onPush={pushRemaining} onOpenRoutine={() => setRoutineOpen(true)} now={now} />
+          <DynamicPlanner date={selectedDate} items={items} routines={routines} onCreate={createTask} onSetStatus={setBlockStatus} onUpdateNotes={updateNotes} onDelete={deleteTask} onDeleteRoutine={deleteRoutine} onAutoSlot={autoSlot} onPush={pushRemaining} onOpenRoutine={() => setRoutineOpen(true)} now={now} />
         </>}
         {activeTab === "performance" && <PerformanceWindow />}
         {activeTab === "whatsapp" && <WhatsAppSettings />}

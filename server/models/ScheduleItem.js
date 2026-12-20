@@ -17,6 +17,7 @@ const scheduleItemSchema = new mongoose.Schema(
     priority: { type: String, enum: ["High", "Medium", "Low"], default: "Medium" },
     notes: { type: String, default: "", trim: true, maxlength: 2000 },
     completed: { type: Boolean, default: false },
+    diverted: { type: Boolean, default: false },
     notified: { type: Boolean, default: false },
     routineBatchId: { type: mongoose.Schema.Types.ObjectId, ref: "RoutineBatch", default: null },
   },

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, Check, Clock3, Eye, Plus, RefreshCw, StickyNote, Trash2, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Clock3, Eye, Plus, RefreshCw, StickyNote, Trash2, X } from "lucide-react";
 import api, { getErrorMessage } from "../api";
 import { addDays, dateKey, effectiveEndDate, formatDay, formatTime12, minuteOfDay, pad } from "../utils";
 import TimeInput from "./TimeInput";
@@ -143,7 +143,7 @@ function NotesModal({ item, onSave, onCancel }) {
   );
 }
 
-export default function DynamicPlanner({ date, items, routines = [], onCreate, onToggle, onUpdateNotes, onDelete, onDeleteRoutine, onAutoSlot, onPush, onOpenRoutine, now }) {
+export default function DynamicPlanner({ date, items, routines = [], onCreate, onSetStatus, onUpdateNotes, onDelete, onDeleteRoutine, onAutoSlot, onPush, onOpenRoutine, now }) {
   const [adding, setAdding] = useState(false);
   const [addingBacklog, setAddingBacklog] = useState(false);
   const [backlogOpen, setBacklogOpen] = useState(false);
@@ -272,10 +272,18 @@ export default function DynamicPlanner({ date, items, routines = [], onCreate, o
                     }
                   : undefined;
                 return (
-                  <article key={item._id} className={`time-block ${isCompact ? "compact" : ""} ${item.completed ? "done" : ""}`} style={{ top: `${top}%`, height: `${height}%`, ...colStyle }}>
-                    <button className="complete-toggle" aria-label={item.completed ? "Mark incomplete" : "Mark complete"} onClick={() => onToggle(item)}>{item.completed && <Check size={13} />}</button>
+                  <article key={item._id} className={`time-block ${isCompact ? "compact" : ""} ${item.completed ? "done" : ""} ${item.diverted ? "diverted" : ""}`} style={{ top: `${top}%`, height: `${height}%`, ...colStyle }}>
                     <div className="block-main">
-                      <div className="block-title">{item.title}</div>
+                      <div className="block-status-radios" role="radiogroup" aria-label={`Status for ${item.title}`}>
+                        <label className={`status-radio status-task ${item.completed ? "selected" : ""}`}>
+                          <input type="radio" name={`status-${item._id}`} checked={Boolean(item.completed)} onChange={() => onSetStatus(item, "completed")} />
+                          <span className="block-title">{item.title}</span>
+                        </label>
+                        <label className={`status-radio status-diverted ${item.diverted ? "selected" : ""}`}>
+                          <input type="radio" name={`status-${item._id}`} checked={Boolean(item.diverted)} onChange={() => onSetStatus(item, "diverted")} />
+                          <span>Diverted</span>
+                        </label>
+                      </div>
                       <div className="block-meta"><span>{formatTime12(displayStart)}–{formatTime12(displayEnd)}</span>{spansMultipleDays && spanTag && <span className="overnight-tag">{spanTag}</span>}<span className={`category-tag cat-${item.category.toLowerCase()}`}>{item.category}</span><span className={`priority-tag priority-${item.priority.toLowerCase()}`}>{item.priority}</span>{item.routineBatchId && <span className="routine-tag">ROUTINE</span>}</div>
                       {!isCompact && item.notes && <button type="button" className="block-notes" onClick={() => setEditingNotesItem(item)} title="Edit notes">{item.notes}</button>}
                     </div>
