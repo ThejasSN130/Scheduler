@@ -1,21 +1,74 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LockKeyhole, Sparkles } from "lucide-react";
 
-const ACCESS_PIN = "0987";
+const ACCESS_PATTERN = ["3", "5", "6", "8", "7"];
+const GRID_SIZE = 3;
+
+function dotAtPosition(event, element) {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  const column = Math.round(((event.clientX - left) / width) * (GRID_SIZE - 1));
+  const row = Math.round(((event.clientY - top) / height) * (GRID_SIZE - 1));
+  if (column < 0 || column >= GRID_SIZE || row < 0 || row >= GRID_SIZE) return null;
+
+  const centerX = ((column + 0.5) / GRID_SIZE) * width;
+  const centerY = ((row + 0.5) / GRID_SIZE) * height;
+  const radius = Math.min(width, height) / GRID_SIZE * 0.55;
+  if (Math.hypot(event.clientX - left - centerX, event.clientY - top - centerY) > radius) return null;
+  return String(row * GRID_SIZE + column + 1);
+}
 
 export default function DeviceUnlockGate({ onUnlock }) {
-  const [pin, setPin] = useState("");
+  const gridRef = useRef(null);
+  const activePointer = useRef(null);
+  const patternRef = useRef([]);
+  const [pattern, setPattern] = useState([]);
   const [error, setError] = useState("");
 
-  function submit(event) {
+  function addDot(event) {
+    const dot = dotAtPosition(event, gridRef.current);
+    if (!dot || patternRef.current.includes(dot)) return;
+    const nextPattern = [...patternRef.current, dot];
+    patternRef.current = nextPattern;
+    setPattern(nextPattern);
+  }
+
+  function startPattern(event) {
+    if (event.button !== 0) return;
     event.preventDefault();
-    if (pin === ACCESS_PIN) {
+    activePointer.current = event.pointerId;
+    patternRef.current = [];
+    setPattern([]);
+    setError("");
+    event.currentTarget.setPointerCapture(event.pointerId);
+    addDot(event);
+  }
+
+  function continuePattern(event) {
+    if (activePointer.current !== event.pointerId) return;
+    addDot(event);
+  }
+
+  function finishPattern(event) {
+    if (activePointer.current !== event.pointerId) return;
+    activePointer.current = null;
+    if (patternRef.current.join("") === ACCESS_PATTERN.join("")) {
       onUnlock();
       return;
     }
-    setPin("");
-    setError("That PIN is incorrect. Try again.");
+    setError("That pattern is incorrect. Try again.");
   }
+
+  function cancelPattern(event) {
+    if (activePointer.current !== event.pointerId) return;
+    activePointer.current = null;
+    patternRef.current = [];
+    setPattern([]);
+  }
+
+  const points = pattern.map((dot) => {
+    const index = Number(dot) - 1;
+    return `${((index % GRID_SIZE) + 0.5) * 100},${(Math.floor(index / GRID_SIZE) + 0.5) * 100}`;
+  }).join(" ");
 
   return (
     <main className="device-gate">
@@ -23,34 +76,34 @@ export default function DeviceUnlockGate({ onUnlock }) {
         <div className="device-gate-mark"><Sparkles size={24} /></div>
         <div className="panel-eyebrow">ANA / PERSONAL COMMAND CENTER</div>
         <h1>Unlock ANA</h1>
-        <p className="device-gate-copy">Enter your 4-digit PIN to open your planner.</p>
-        <form className="device-gate-form" onSubmit={submit}>
-          <label className="device-gate-pin-label" htmlFor="ana-access-pin">Access PIN</label>
-          <input
-            id="ana-access-pin"
-            className="device-gate-pin"
-            type="password"
-            inputMode="numeric"
-            pattern="[0-9]{4}"
-            maxLength={4}
-            autoComplete="off"
-            value={pin}
-            onChange={(event) => {
-              setPin(event.target.value.replace(/\D/g, "").slice(0, 4));
-              setError("");
-            }}
-            aria-describedby={error ? "ana-pin-error" : "ana-pin-note"}
-            aria-invalid={Boolean(error)}
-            required
-          />
-          <button className="button-primary device-gate-button" type="submit" disabled={pin.length !== 4}>
-            <LockKeyhole size={17} />
-            Unlock
-          </button>
-        </form>
-        {error && <p id="ana-pin-error" className="device-gate-error" role="alert">{error}</p>}
-        <p id="ana-pin-note" className="device-gate-note">
-          This simple PIN is a local browser convenience lock, not secure authentication. It does not protect the app&apos;s API or database.
+        <p className="device-gate-copy">Draw your pattern to open your planner.</p>
+        <div
+          ref={gridRef}
+          className={`device-pattern-grid ${error ? "has-error" : ""}`}
+          role="group"
+          aria-label="Draw your unlock pattern on the 3 by 3 dot grid"
+          onPointerDown={startPattern}
+          onPointerMove={continuePattern}
+          onPointerUp={finishPattern}
+          onPointerCancel={cancelPattern}
+        >
+          <svg className="device-pattern-lines" viewBox="0 0 300 300" aria-hidden="true">
+            {points && <polyline points={points} />}
+          </svg>
+          {Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, index) => {
+            const dot = String(index + 1);
+            return (
+              <span
+                key={dot}
+                className={`device-pattern-dot ${pattern.includes(dot) ? "selected" : ""}`}
+                style={{ gridRow: Math.floor(index / GRID_SIZE) + 1, gridColumn: (index % GRID_SIZE) + 1 }}
+              />
+            );
+          })}
+        </div>
+        {error && <p className="device-gate-error" role="alert">{error}</p>}
+        <p className="device-gate-note">
+          This pattern is a local browser convenience lock, not secure authentication. It does not protect the app&apos;s API or database.
         </p>
       </section>
     </main>
