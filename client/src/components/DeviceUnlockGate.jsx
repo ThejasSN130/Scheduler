@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
-import { LockKeyhole, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
-const ACCESS_PATTERN = ["3", "5", "6", "8", "7"];
+const ACCESS_PATTERN = ["1", "2", "3", "6", "9"];
 const GRID_SIZE = 3;
 
 function dotAtPosition(event, element) {
@@ -74,9 +74,10 @@ export default function DeviceUnlockGate({ onUnlock }) {
     <main className="device-gate">
       <section className="device-gate-card">
         <div className="device-gate-mark"><Sparkles size={24} /></div>
-        <div className="panel-eyebrow">ANA / PERSONAL COMMAND CENTER</div>
+        <div className="panel-eyebrow">ANA / ACCESS CONTROL</div>
         <h1>Unlock ANA</h1>
         <p className="device-gate-copy">Draw your pattern to open your planner.</p>
+        <div className="device-gate-status"><i /> SYSTEM LOCKED <span>•</span> PATTERN REQUIRED</div>
         <div
           ref={gridRef}
           className={`device-pattern-grid ${error ? "has-error" : ""}`}
@@ -102,9 +103,6 @@ export default function DeviceUnlockGate({ onUnlock }) {
           })}
         </div>
         {error && <p className="device-gate-error" role="alert">{error}</p>}
-        <p className="device-gate-note">
-          This pattern is a local browser convenience lock, not secure authentication. It does not protect the app&apos;s API or database.
-        </p>
       </section>
     </main>
   );

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import ScheduleItem from "../models/ScheduleItem.js";
+import { dailyMoneyUsed } from "../utils/performance.js";
 import { durationMinutes, isTimedItem, timeToMinutes } from "../utils/schedule.js";
 
 const router = Router();
@@ -43,7 +44,10 @@ router.get("/", async (req, res, next) => {
       }
       categories.set(item.category, (categories.get(item.category) || 0) + duration);
     }
-    const daily = [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
+    const daily = [...days.values()]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((day) => ({ ...day, moneyUsed: dailyMoneyUsed(day.total, day.completed) }));
+    const moneyUsed = daily.reduce((total, day) => total + day.moneyUsed, 0);
     const mostSkipped = [...slots.entries()].sort((a, b) => b[1] - a[1])[0];
     res.json({
       executionScore: items.length ? Math.round((completed / items.length) * 100) : 0,
@@ -51,6 +55,7 @@ router.get("/", async (req, res, next) => {
       completedHours: Number((completedMinutes / 60).toFixed(1)),
       completedBlocks: completed,
       totalBlocks: items.length,
+      moneyUsed,
       daily,
       categories: [...categories.entries()].map(([name, minutes]) => ({ name, hours: Number((minutes / 60).toFixed(1)) })),
       mostSkippedSlot: mostSkipped ? { time: mostSkipped[0], skipped: mostSkipped[1] } : null,

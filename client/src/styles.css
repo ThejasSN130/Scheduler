@@ -192,50 +192,99 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   .empty-timeline { position: static; padding: 32px 12px; }
 }
 .device-gate {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: radial-gradient(ellipse at 50% 0, rgba(35, 83, 112, .21), transparent 49%), #090e18;
+  padding: 24px 16px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(19, 105, 139, .2), transparent 46%),
+    radial-gradient(ellipse at 15% 10%, rgba(74, 61, 143, .16), transparent 36%),
+    #070b14;
+}
+.device-gate::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(85, 191, 220, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(85, 191, 220, .055) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 76%);
+  pointer-events: none;
 }
 .device-gate-card {
+  position: relative;
   width: min(420px, 100%);
-  padding: 32px;
+  padding: 36px 32px 32px;
   text-align: center;
-  border: 1px solid #26384a;
-  border-radius: 14px;
-  background: linear-gradient(145deg, rgba(18, 27, 41, .98), rgba(15, 23, 36, .98));
-  box-shadow: 0 18px 55px #02071155;
+  border: 1px solid #286276;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(16, 29, 43, .97), rgba(9, 17, 30, .98));
+  box-shadow: 0 0 0 1px #56cde314, 0 22px 80px #02071199, 0 0 52px #13a5c51a;
+  backdrop-filter: blur(18px);
+}
+.device-gate-card::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #4fc4df17;
+  border-radius: 12px;
+  pointer-events: none;
 }
 .device-gate-mark {
+  position: relative;
   width: 52px;
   height: 52px;
   display: grid;
   place-items: center;
   margin: 0 auto 20px;
-  border: 1px solid #2e6680;
-  border-radius: 15px;
-  color: #70dff0;
-  background: linear-gradient(140deg, #163448, #101c2c);
+  border: 1px solid #398ca1;
+  border-radius: 16px;
+  color: #8af0fa;
+  background: linear-gradient(145deg, #164257, #111b35);
+  box-shadow: inset 0 0 22px #36c7e21c, 0 0 24px #28c6df24;
 }
-.device-gate-card h1 { margin: 9px 0 7px; font: 700 23px Manrope, sans-serif; }
-.device-gate-copy { margin: 0; color: #92a1b5; font-size: 12px; line-height: 1.6; }
+.device-gate-card h1 { margin: 12px 0 8px; color: #effaff; font: 750 25px Manrope, sans-serif; letter-spacing: .2px; text-shadow: 0 0 20px #6edff322; }
+.device-gate-copy { margin: 0; color: #9aafc4; font-size: 12px; line-height: 1.6; }
+.device-gate-status { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 19px 0 0; color: #819cb1; font: 8px "DM Mono", monospace; letter-spacing: 1.2px; }
+.device-gate-status i { width: 6px; height: 6px; border-radius: 50%; background: #64d9ed; box-shadow: 0 0 10px #64d9ed; }
+.device-gate-status span { color: #427085; }
 .device-pattern-grid {
   position: relative;
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
   width: min(270px, 100%);
   aspect-ratio: 1;
-  margin: 18px auto 0;
+  margin: 8px auto 0;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 .device-pattern-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.device-pattern-lines polyline { fill: none; stroke: #64d9ed; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
-.device-pattern-dot { z-index: 1; align-self: center; justify-self: center; width: 18px; height: 18px; border: 2px solid #668096; border-radius: 50%; background: #101927; pointer-events: none; }
-.device-pattern-dot.selected { border-color: #8be9f4; background: #53c7dc; box-shadow: 0 0 16px #64d9ed9c; }
+.device-pattern-lines polyline { fill: none; stroke: #79e7f2; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; filter: drop-shadow(0 0 5px #47d9ec); }
+.device-pattern-dot { z-index: 1; align-self: center; justify-self: center; width: 18px; height: 18px; border: 2px solid #5b7c91; border-radius: 50%; background: #0c1928; box-shadow: 0 0 12px #3999b222; pointer-events: none; transition: background .15s, box-shadow .15s, border-color .15s; }
+.device-pattern-dot.selected { border-color: #b0f8ff; background: #60d9e8; box-shadow: 0 0 8px #64d9ed, 0 0 22px #64d9edbb; }
 .device-pattern-grid.has-error .device-pattern-lines polyline { stroke: #f18a8f; }
 .device-pattern-grid.has-error .device-pattern-dot.selected { border-color: #ffc0bc; background: #dd6875; box-shadow: 0 0 16px #f18a8f9c; }
-.device-gate-error { margin: 14px 0 0; color: #f0a2a3; font-size: 11px; line-height: 1.5; }
-.device-gate-note { margin: 20px 0 0; padding-top: 15px; border-top: 1px solid #243246; color: #77879c; font-size: 10px; line-height: 1.6; }
+.device-gate-error { margin: 8px 0 0; color: #f0a2a3; font-size: 11px; line-height: 1.5; }
+.money-value { color: #8be2b1; font-size: 28px; }
+.daily-money-panel { padding: 18px; margin-top: 14px; }
+.daily-money-rate { color: #91a2b7; font: 9px "DM Mono", monospace; }
+.daily-money-list { display: grid; gap: 0; margin-top: 13px; }
+.daily-money-row { display: grid; grid-template-columns: minmax(65px, .7fr) minmax(150px, 1fr) auto; gap: 12px; align-items: center; min-height: 42px; border-top: 1px solid #202e40; color: #99a9bc; font-size: 10px; }
+.daily-money-row strong { color: #d3dfed; font: 10px "DM Mono", monospace; }
+.daily-money-row b { color: #8797aa; font: 600 11px "DM Mono", monospace; }
+.daily-money-row b.earned { color: #83e0ad; }
+.daily-money-empty { padding: 22px 0 4px; color: #75859a; text-align: center; font-size: 11px; }
+@media (min-width: 1101px) { .metric-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 480px) {
+  .device-gate-card { padding: 30px 22px 26px; }
+  .device-pattern-grid { width: min(250px, 100%); }
+  .daily-money-panel { padding: 14px; }
+  .daily-money-row { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 7px; font-size: 9px; }
+  .daily-money-rate { font-size: 8px; }
+}
