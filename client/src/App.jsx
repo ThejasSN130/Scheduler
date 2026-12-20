@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, ChevronRight, Clock3, Layers3 } from "lucide-react";
 import api, { getErrorMessage } from "./api";
 import CalendarTracker from "./components/CalendarTracker";
+import DeviceUnlockGate from "./components/DeviceUnlockGate";
 import DynamicPlanner from "./components/DynamicPlanner";
 import PerformanceWindow from "./components/PerformanceWindow";
 import QuickAdd from "./components/QuickAdd";
@@ -16,7 +17,7 @@ function initialDate() {
   return /^\d{4}-\d{2}-\d{2}$/.test(value || "") ? new Date(`${value}T12:00:00`) : new Date();
 }
 
-export default function App() {
+function PlannerApp() {
   const [activeTab, setActiveTab] = useState("planner");
   const [selectedDate, setSelectedDate] = useState(initialDate);
   const [month, setMonth] = useState(() => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
@@ -161,6 +162,7 @@ export default function App() {
       isCompleted ? `"${item.title}" completed.` : `"${item.title}" marked as diverted.`
     );
   }
+
   async function updateNotes(item, notes) { await runAction(() => api.patch(`/schedule/${item._id}`, { notes }), "Block notes saved."); }
   async function deleteTask(item) {
     if (!window.confirm(`Delete "${item.title}"?`)) return;
@@ -217,4 +219,9 @@ export default function App() {
       <footer className="app-footer"><span>ANA <b>v1.0</b> / AGENDA, NAVIGATION & ANALYTICS</span><span><Clock3 size={12} /> YOUR TIME, INTENTIONALLY DESIGNED</span></footer>
     </div>
   );
+}
+
+export default function App() {
+  const [unlocked, setUnlocked] = useState(false);
+  return unlocked ? <PlannerApp /> : <DeviceUnlockGate onUnlock={() => setUnlocked(true)} />;
 }

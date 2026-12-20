@@ -24,6 +24,8 @@ ANA (Agenda, Navigation & Analytics) is a single-user personal scheduling worksp
 
 The client runs at `http://localhost:5173`; the API health check is `http://localhost:4000/api/health`. Node.js 20.19 or newer is required by the server.
 
+On first open, ANA asks you to set up a device passkey. Later visits require verification through the device's platform authenticator (which may use face recognition, a fingerprint, or a PIN). The passkey is stored in this browser; ANA does not receive face images. This is a local convenience lock only: the API and database remain accessible without authentication, so it is not suitable for protecting sensitive data from someone with network or developer-tools access.
+
 WhatsApp messages are written to the server log until `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN` are configured. Set `MY_WHATSAPP_NUMBER` or a recipient in the WhatsApp settings panel.
 
 The WhatsApp Plugin also includes a local WhatsApp Web chatbot dashboard. On the first backend start, scan the QR code printed in the server terminal; the `LocalAuth` session is stored under `server/.wwebjs_auth/` and is ignored by Git. Use **WhatsApp Plugin → Web chatbot dashboard** to chat with ANA on the website without sending a WhatsApp message, manually send a message, or enter a prompt and recipient so ANA's reply is sent from the linked WhatsApp number. The chatbot status, logs, and send endpoints are restricted to loopback requests because this app does not have user authentication. `whatsapp-web.js` is an unofficial WhatsApp Web client and may expose the account to WhatsApp restrictions; use it only with an account you control and in accordance with WhatsApp's terms.
