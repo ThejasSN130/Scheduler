@@ -1,4 +1,4 @@
-import { Activity, CalendarDays, MessageCircle, Radio, Sparkles } from "lucide-react";
+import { Activity, CalendarDays, MessageCircle, Radio, Sparkles, WandSparkles } from "lucide-react";
 
 const tabs = [
   { id: "planner", label: "Planner", icon: CalendarDays },
@@ -6,7 +6,7 @@ const tabs = [
   { id: "whatsapp", label: "WhatsApp Plugin", icon: MessageCircle },
 ];
 
-export default function TopBar({ activeTab, onTabChange, now }) {
+export default function TopBar({ activeTab, onTabChange, now, onQuickAdd }) {
   return (
     <header className="topbar">
       <a className="brand" href="/" onClick={(event) => event.preventDefault()}>
@@ -20,6 +20,7 @@ export default function TopBar({ activeTab, onTabChange, now }) {
           </button>
         ))}
       </nav>
+      <button className="copilot-trigger" onClick={onQuickAdd}><WandSparkles size={14} /><span>AI Quick Add</span><kbd>⌘K</kbd></button>
       <div className="system-status">
         <span className="online-dot" /><span>ANA <b>•</b> ONLINE</span>
         <span className="status-divider" />

@@ -4,6 +4,7 @@ import api, { getErrorMessage } from "./api";
 import CalendarTracker from "./components/CalendarTracker";
 import DynamicPlanner from "./components/DynamicPlanner";
 import PerformanceWindow from "./components/PerformanceWindow";
+import QuickAdd from "./components/QuickAdd";
 import TimeDateFixerModal from "./components/TimeDateFixerModal";
 import TopBar from "./components/TopBar";
 import WhatsAppSettings from "./components/WhatsAppSettings";
@@ -25,6 +26,7 @@ export default function App() {
   const [routines, setRoutines] = useState([]);
   const [now, setNow] = useState(new Date());
   const [routineOpen, setRoutineOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const dayKey = dateKey(selectedDate);
@@ -32,6 +34,16 @@ export default function App() {
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    function handleQuickAddShortcut(event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setQuickAddOpen(true);
+      }
+    }
+    window.addEventListener("keydown", handleQuickAddShortcut);
+    return () => window.removeEventListener("keydown", handleQuickAddShortcut);
   }, []);
 
   const refreshSelected = useCallback(async () => {
@@ -179,7 +191,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <TopBar activeTab={activeTab} onTabChange={setActiveTab} now={now} />
+      <TopBar activeTab={activeTab} onTabChange={setActiveTab} now={now} onQuickAdd={() => setQuickAddOpen(true)} />
       {(error || notice) && <div className={`app-toast ${error ? "error-toast" : ""}`}>{error || notice}<button onClick={() => { setError(""); setNotice(""); }}>×</button></div>}
       <main className="workspace">
         {activeTab === "planner" && <>
@@ -194,6 +206,7 @@ export default function App() {
         {activeTab === "whatsapp" && <WhatsAppSettings />}
       </main>
       {routineOpen && <TimeDateFixerModal startDate={dayKey} onClose={() => setRoutineOpen(false)} onSubmit={createRoutine} onBatchDelete={refreshAfterBatchDelete} />}
+      {quickAddOpen && <QuickAdd onClose={() => setQuickAddOpen(false)} onCreate={createTask} onSavePlan={savePlan} onApplyRebalance={applyRebalance} />}
       <footer className="app-footer"><span>ANA <b>v1.0</b> / AGENDA, NAVIGATION & ANALYTICS</span><span><Clock3 size={12} /> YOUR TIME, INTENTIONALLY DESIGNED</span></footer>
     </div>
   );
