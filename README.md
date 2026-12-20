@@ -24,7 +24,7 @@ ANA (Agenda, Navigation & Analytics) is a single-user personal scheduling worksp
 
 The client runs at `http://localhost:5173`; the API health check is `http://localhost:4000/api/health`. Node.js 20.19 or newer is required by the server.
 
-On first open, ANA asks you to set up a device passkey. Later visits require verification through the device's platform authenticator (which may use face recognition, a fingerprint, or a PIN). The passkey is stored in this browser; ANA does not receive face images. This is a local convenience lock only: the API and database remain accessible without authentication, so it is not suitable for protecting sensitive data from someone with network or developer-tools access.
+On each page load, ANA shows a local 4-digit convenience PIN screen. The PIN is included in the client and is not secure authentication; it does not protect the API or database and should not be used to protect sensitive data.
 
 WhatsApp messages are written to the server log until `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN` are configured. Set `MY_WHATSAPP_NUMBER` or a recipient in the WhatsApp settings panel.
 
