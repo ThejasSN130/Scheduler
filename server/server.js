@@ -11,14 +11,23 @@ import { startReminderScheduler } from "./services/reminderScheduler.js";
 import { initializeWhatsApp } from "./services/whatsappService.js";
 
 const app = express();
+const configuredOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 const allowedClientOrigins = new Set([
-  process.env.CLIENT_ORIGIN || "http://localhost:5173",
+  ...configuredOrigins,
   "http://localhost:5173",
   "http://127.0.0.1:5173",
 ]);
+const allowVercelPreview = configuredOrigins.some((origin) => origin.endsWith(".vercel.app"));
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedClientOrigins.has(origin)) return callback(null, true);
+    const normalized = origin ? origin.replace(/\/+$/, "") : "";
+    const isAllowedVercel = allowVercelPreview && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized);
+    if (!origin || allowedClientOrigins.has(normalized) || isAllowedVercel) {
+      return callback(null, true);
+    }
     return callback(new Error("Client origin is not allowed."));
   },
 }));
